@@ -1,0 +1,26 @@
+# Compiled binaries
+/bin/
+/server
+/cmd/server/server
+*.exe
+*.out
+
+# Test artifacts
+*.test
+coverage.out
+coverage.txt
+*.cover
+
+# Environment files
+.env
+.env.local
+
+# Vendor directory (optional)
+vendor/
+
+# OS / editor cruft
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
