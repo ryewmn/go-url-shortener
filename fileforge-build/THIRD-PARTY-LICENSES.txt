@@ -1,0 +1,21 @@
+FileForge third-party components
+
+PdfiumViewer.Net.WPF
+https://www.nuget.org/packages/PdfiumViewer.Net.WPF/
+PDF viewer based on PDFium. See the package and source repository for license terms.
+
+PDFsharp-WPF
+https://www.nuget.org/packages/PDFsharp-WPF/
+MIT License.
+Copyright PDFsharp contributors / empira Software GmbH.
+
+Magick.NET-Q16-x64
+https://www.nuget.org/packages/Magick.NET-Q16-x64/
+Apache License 2.0.
+Magick.NET includes ImageMagick functionality and native codecs.
+
+.NET Runtime
+https://dotnet.microsoft.com/
+Microsoft .NET licensing applies to the self-contained runtime files.
+
+The files above retain their respective upstream licenses.
