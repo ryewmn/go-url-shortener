@@ -1,0 +1,67 @@
+name: FileForge Native Windows Build
+
+on:
+  push:
+    branches:
+      - fileforge-final-build
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Restore
+        shell: pwsh
+        run: dotnet restore fileforge-build/FileForge/FileForge.csproj
+
+      - name: Publish self-contained Windows x64 app
+        shell: pwsh
+        run: dotnet publish fileforge-build/FileForge/FileForge.csproj -c Release -r win-x64 --self-contained true --no-restore -o publish/FileForge
+
+      - name: Native smoke test
+        shell: pwsh
+        run: |
+          $marker = Join-Path $env:RUNNER_TEMP "fileforge-selftest.txt"
+          $exe = Resolve-Path "publish/FileForge/FileForge.exe"
+          $p = Start-Process -FilePath $exe -ArgumentList "--selftest", $marker -PassThru -Wait
+          if ($p.ExitCode -ne 0) {
+            if (Test-Path $marker) { Get-Content $marker }
+            throw "FileForge self-test exited with code $($p.ExitCode)"
+          }
+          if (-not (Test-Path $marker)) { throw "FileForge self-test did not create its marker." }
+          $result = Get-Content $marker -Raw
+          Write-Host $result
+          if (-not $result.StartsWith("OK")) { throw "FileForge self-test failed: $result" }
+
+      - name: Add documentation
+        shell: pwsh
+        run: |
+          Copy-Item fileforge-build/README-FINAL.txt publish/FileForge/README.txt
+          Copy-Item fileforge-build/THIRD-PARTY-LICENSES.txt publish/FileForge/THIRD-PARTY-LICENSES.txt
+
+      - name: Package
+        shell: pwsh
+        run: Compress-Archive -Path publish/FileForge/* -DestinationPath FileForge-Final-Windows-x64.zip -CompressionLevel Optimal
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FileForge-Final-Windows-x64
+          path: FileForge-Final-Windows-x64.zip
+          retention-days: 2
+          if-no-files-found: error
