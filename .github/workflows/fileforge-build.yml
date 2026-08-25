@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - fileforge-final-build
+  pull_request:
+    branches:
+      - main
 
 permissions:
   contents: read
